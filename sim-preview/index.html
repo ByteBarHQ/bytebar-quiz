@@ -2242,6 +2242,38 @@ setTimeout(function(){ var b=document.getElementById('bb-boot'); if(b && !b.clas
 .chall-meta{font-size:12.5px; color:var(--mut); margin:0 0 10px; font-weight:600;}
 .avdot{position:absolute; left:-2px; bottom:-2px; width:9px; height:9px; border-radius:50%;
   background:#f5b544; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.25);}
+
+/* ============ RESULTS POLISH + PALETTE COHESION — 2026-12-05 ============
+   Cori (2026-12-05): the deeper into the sim you go, the busier and
+   clunkier it feels — the results screen especially. This block is the
+   authoritative word on every rule it touches; it supersedes the
+   layered duplicates above. The approved results anatomy is UNCHANGED
+   (2026-11-11: the pill states the result once, Pip's line is the
+   headline, the score is stated once). What changes: the analysis
+   zone (readiness + domains + misses) moves into its own quiet card
+   under the verdict card, the off-palette blue-grays (#edf1f8 /
+   #c9dcf5 / #f2f7ff family) come back to the house cream/navy tokens,
+   results buttons join the landing button language, and the +XP
+   floater becomes a pill straddling the question card's edge so it
+   can never land on question text. Game layer untouched. */
+#screen-results .rescard-analysis{ background:var(--card); border:1px solid var(--line);
+  box-shadow:var(--shadow); text-align:left; margin-top:18px; padding:30px 36px; }
+#screen-results .rescard-analysis .secttl{ margin:28px 0 12px; }
+#screen-results .rescard-analysis .readiness{ margin:0 0 6px; }
+#screen-results .res-scoreline{ font-size:17px; }
+#screen-results .btn{ border-radius:16px; }
+@media (max-width:900px){ #screen-results .rescard-analysis{ padding:24px 20px; } }
+/* readiness panel + case groups back on the house palette */
+.readiness{ background:#faf6ec; border:1.5px solid var(--line); }
+.readiness .rmeter{ height:8px; background:#eee3cb; }
+.casegroup{ background:#faf6ec; border-color:var(--line); }
+.explainbox .exbody{ color:var(--ink); }
+/* ghost buttons: the warm house border, not the old blue */
+.btn.ghost{ border:1.5px solid #ddd0b4; }
+/* +XP floater: a pill on the card's top edge — never over text */
+.xpfloater{ top:-13px; right:22px; padding:5px 12px; border-radius:999px;
+  background:linear-gradient(180deg,#d9f5e7,#bdf0d8); border:1px solid #9fe3c2;
+  color:#0b5c40; box-shadow:0 6px 16px rgba(11,30,66,.12); text-shadow:none; }
 </style>
 
 <!-- ================= HOME ================= -->
@@ -2651,13 +2683,15 @@ setTimeout(function(){ var b=document.getElementById('bb-boot'); if(b && !b.clas
       </div>
       <div class="res-trust hidden" id="res-trust" data-rv="6">Finding ByteBar helpful? <a href="https://www.trustpilot.com/review/bytebarhq.com" target="_blank" rel="noopener">Leave a quick review on Trustpilot</a> — it helps other candidates find us.</div>
       <div id="res-acctnudge" data-rv="4"></div>
+    </div>
+    <div class="rescard rescard-analysis hidden" id="res-analysis">
       <div class="readiness hidden" id="res-readiness">
         <h4>📊 Exam readiness</h4>
         <div class="rsub" id="res-rsub">Based on your logged attempts for this exam.</div>
         <div class="rflex">
           <div class="rringwrap">
             <svg width="78" height="78" viewBox="0 0 78 78">
-              <circle cx="39" cy="39" r="31" fill="none" stroke="#edf1f8" stroke-width="9"/>
+              <circle cx="39" cy="39" r="31" fill="none" stroke="#ece1c8" stroke-width="9"/>
               <circle id="res-rringfg" cx="39" cy="39" r="31" fill="none" stroke="#0d9d6c" stroke-width="9"
                 stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="194.8" transform="rotate(-90 39 39)"/>
             </svg>
@@ -2670,12 +2704,12 @@ setTimeout(function(){ var b=document.getElementById('bb-boot'); if(b && !b.clas
         </div>
         <div class="rmeter"><div id="res-rbar" style="width:0%"></div></div>
       </div>
-      <div class="secttl" id="res-domains-head" style="margin-top:30px;">Score by domain</div>
+      <div class="secttl" id="res-domains-head">Score by domain</div>
       <div class="domains" id="res-domains"></div>
       <div class="secttl" id="res-misses-head">Review missed questions</div>
       <div id="res-misses" style="margin-bottom:8px;"></div>
-      <div class="res-backrow"><button class="res-backlink" id="res-home">← Back to exams</button></div>
     </div>
+    <div class="res-backrow"><button class="res-backlink" id="res-home">← Back to exams</button></div>
     <div id="res-upgrade"></div>
   </div></div>
   <div class="foot"><div class="wm">B Y T E B A R</div><span>← bytebarhq.com</span></div>
@@ -7372,23 +7406,23 @@ function stageResultsReveal(rv){
   card.classList.add("rv-armed");
   items.forEach(el=>el.classList.remove("rv-in"));
   const inEl=k=>{ card.querySelectorAll('[data-rv="'+k+'"]').forEach(el=>el.classList.add("rv-in")); };
-  setTimeout(()=>inEl("1"), 80);
-  setTimeout(()=>inEl("2"), 360);
+  setTimeout(()=>inEl("1"), 40);
+  setTimeout(()=>inEl("2"), 220);
   setTimeout(()=>{
     inEl("3");
     const sl=$("res-scoreline");
     if(sl && !sl.classList.contains("hidden"))
-      countUpText(sl, 0, rv.pct, 600, v=>v+"% on "+S.exam.code+" · "+fmtPts(rv.score)+" of "+rv.n+" correct");
-  }, 640);
+      countUpText(sl, 0, rv.pct, 500, v=>v+"% on "+S.exam.code+" · "+fmtPts(rv.score)+" of "+rv.n+" correct");
+  }, 430);
   setTimeout(()=>{
     inEl("4");
     const xl=$("res-xpline");
     if(xl && !xl.classList.contains("hidden") && rv.gained>0)
-      countUpText(xl, 0, rv.gained, 600, v=>"+"+v.toLocaleString()+" XP earned"+(v>=rv.gained && rv.mult>1 ? " · 2x streak bonus 🔥" : ""));
-  }, 940);
-  setTimeout(()=>{ inEl("5"); inEl("6"); }, 1240);
-  /* Safety: whatever happens, everything is fully shown by 2.1s. */
-  setTimeout(()=>{ card.classList.remove("rv-armed"); items.forEach(el=>el.classList.add("rv-in")); }, 2100);
+      countUpText(xl, 0, rv.gained, 500, v=>"+"+v.toLocaleString()+" XP earned"+(v>=rv.gained && rv.mult>1 ? " · 2x streak bonus 🔥" : ""));
+  }, 680);
+  setTimeout(()=>{ inEl("5"); inEl("6"); }, 920);
+  /* Safety: whatever happens, everything is fully shown by 1.5s. */
+  setTimeout(()=>{ card.classList.remove("rv-armed"); items.forEach(el=>el.classList.add("rv-in")); }, 1500);
 }
 
 function finishExam(expired){
@@ -7579,6 +7613,7 @@ function finishExam(expired){
   const dw=$("res-domains"); dw.innerHTML="";
   const dh=$("res-domains-head"); if(dh) dh.classList.toggle("hidden", freeTaste);
   dw.classList.toggle("hidden", freeTaste);
+  const ac=$("res-analysis"); if(ac) ac.classList.toggle("hidden", freeTaste);
   if(!freeTaste) Object.keys(doms).sort().forEach(d=>{
     const t=doms[d].t, c=doms[d].c, p=Math.round(c/t*100);
     const cls=p>=85?"s":(p>=passMark?"w":"r");
