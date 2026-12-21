@@ -2288,6 +2288,15 @@ setTimeout(function(){ var b=document.getElementById('bb-boot'); if(b && !b.clas
   18%{opacity:1; transform:translateY(0) scale(1.12);}
   35%{transform:translateY(-3px) scale(1);}
   100%{opacity:0; transform:translateY(-12px) scale(1);}}
+/* +XP chip inside Pip's banner (nit closed 2026-12-20, supersedes
+   the absolute placement above): the card-corner pill still covered
+   card text whenever the domain line ran long — at phone width
+   "Domain 3: Describe Azure management and governance" slid under
+   it. xpFloat now seats the chip IN FLOW at the banner's right end,
+   where it can never cover text: the coach line wraps, the chip
+   keeps its seat, and the contained float reads as a bounce inside
+   the banner. Same chip, same colors, same voice. */
+.coachline .xpfloater{position:static; margin-left:auto; flex:none; align-self:center;}
 </style>
 <style id="cohesion-20261213">
 /* ============ COHESION PASS — Direction A site family (2026-12-13) ============
@@ -2509,7 +2518,7 @@ setTimeout(function(){ var b=document.getElementById('bb-boot'); if(b && !b.clas
         </div>
         <div class="fcol">
           <h4>Study Guides</h4>
-          <a href="https://www.etsy.com/shop/ByteBarExamPrep" target="_blank" rel="noopener">Etsy Shop</a>
+          <a href="https://bytebarhq.com/library/">Read a study guide</a>
           
         </div>
         <div class="fcol">
@@ -3082,13 +3091,14 @@ setTimeout(function(){ var b=document.getElementById('bb-boot'); if(b && !b.clas
       <div class="kick">ByteBar Complete</div>
       <div class="resmascot"><span class="mascot-slot floaty" data-mascot="happy" data-size="64"></span></div>
       <h2>ByteBar Complete</h2>
-      <p>One payment. Simulator + video library. Yours forever.</p>
+      <p>One payment. Simulator + video library + study guides. Yours forever.</p>
     </div>
     <div class="sbody">
       <ul class="feats">
         <li><span><b>31,000 exam-realistic questions</b> — 1,000 per exam across 31 certifications, matched to the real test's style and difficulty</span></li>
         <li><span><b>True test-day simulations</b> — real timing, real format, real pressure. Hands-on terminal tasks and adaptive NCLEX exams</span></li>
         <li><span><b>The full video library</b> — every ByteBar book as video, chapter by chapter, so you can watch the lesson before you drill it</span></li>
+        <li><span><b>Study guides for every exam</b> — the full guide for each certification, readable right on the site or downloadable as a PDF</span></li>
         <li><span><b>Know exactly what to study</b> — domain-level score breakdowns after every attempt pinpoint your weak spots</span></li>
         <li><span><b>Learn from every question</b> — detailed explanations for right and wrong answers, so you understand the concept not just the answer</span></li>
         <li><span><b>Drill your weaknesses</b> — custom quiz builder targets the domains dragging your score down</span></li>
@@ -3098,7 +3108,7 @@ setTimeout(function(){ var b=document.getElementById('bb-boot'); if(b && !b.clas
         <div class="tchip">🔒 Secure checkout</div>
         <div class="tchip">✓ One-time payment, no subscription</div>
       </div>
-      <div class="priceline"><span class="was">$99 per exam elsewhere</span><span class="p">$9.99</span><span class="per">one-time · simulator + video library</span></div>
+      <div class="priceline"><span class="was">$99 per exam elsewhere</span><span class="p">$9.99</span><span class="per">one-time · simulator + video library + study guides</span></div>
       <button class="btn block" id="pw-buy"><span class="lbl-full">Get ByteBar Complete — $9.99</span><span class="lbl-short">Get Complete — $9.99</span></button>
       <div class="fineprint">Secure checkout · Instant access · Yours forever<br>No subscription, no renewals.</div>
       <div class="fineprint" style="margin-top:6px;"><b>The ByteBar promise:</b> if anything you buy here is defective, email us within 14 days and we refund you — no forms, no phone tree, no argument.</div>
@@ -5501,10 +5511,12 @@ function renderStreak(){
 }
 function xpFloat(text){
   if(REDUCED()) return;
-  const card=document.querySelector(".qcard"); if(!card) return;
+  /* Seat the chip inside Pip's banner (in flow, right end) so it can
+     never overlap card text; the card is only a fallback host. */
+  const host=document.getElementById("coachline")||document.querySelector(".qcard"); if(!host) return;
   const f=document.createElement("div");
   f.className="xpfloater"; f.textContent=text;
-  card.appendChild(f);
+  host.appendChild(f);
   setTimeout(()=>f.remove(), 1450);
 }
 function paintTrack(){
@@ -6094,6 +6106,18 @@ $("mode-sim").addEventListener("click",()=>{
 /* ================= paywall ================= */
 function openPaywall(){
   $("paywall").classList.remove("hidden"); $("pw-msg").textContent="";
+}
+/* CALM CONVERSION FLOW (Cori 2026-12-20: "yes calm conversion flow"):
+   ONE interruption, never two in a row. A surface that already shows
+   the offer (the results pitch card, the badge teaser overlay, the
+   badge detail modal) sends its buy button STRAIGHT to checkout —
+   it never opens the paywall as a second sales sheet behind the
+   first. The paywall itself remains the single interruption for the
+   doors that carry no pitch of their own (header Get Complete
+   buttons, locked Exam Simulation / drill / deck doors, the profile
+   unlock card, ?buy=1) and stays the home of license-key entry. */
+function goCheckout(){
+  window.location.href = CONFIG.PAYMENT_URL;
 }
 function closePaywall(){
   $("paywall").classList.add("hidden");
@@ -7472,6 +7496,16 @@ function stageResultsReveal(rv){
   if(REDUCED()){ items.forEach(el=>el.classList.add("rv-in")); return; }
   card.classList.add("rv-armed");
   items.forEach(el=>el.classList.remove("rv-in"));
+  /* First-paint rule (nit closed 2026-12-20): an element that is not
+     .hidden is already holding layout space, so it must be VISIBLE on
+     the first painted frame. An invisible element that occupies
+     height is a blank gap in the card — the guest card painted with
+     ~220px of empty space (the watch line and the account nudge sat
+     at opacity 0 until their stage timers fired). Reveal every
+     space-holding item synchronously; the timers below keep the
+     score/XP count-ups, and re-adding rv-in to a revealed item is a
+     no-op. */
+  items.forEach(el=>{ if(!el.classList.contains("hidden")) el.classList.add("rv-in"); });
   const inEl=k=>{ card.querySelectorAll('[data-rv="'+k+'"]').forEach(el=>el.classList.add("rv-in")); };
   /* First paint carries the verdict and Pip (polish pass 2026-12-13):
      steps 1-2 are revealed synchronously, before the results screen's
@@ -7848,17 +7882,21 @@ function finishExam(expired){
         '<div class="pp-teaser-pill">Unlock Complete to see exactly what to study next</div></div></div>' +
         '<ul class="pp-feats">' +
         '<li><span class="pp-check">✓</span> 31,000 questions — 1,000 per exam, matched to the real test</li>' +
+        '<li><span class="pp-check">✓</span> A study guide for every exam — read it on the site or download the PDF</li>' +
         '<li><span class="pp-check">✓</span> More than multiple choice — hands-on terminal tasks and adaptive NCLEX exams</li>' +
         '<li><span class="pp-check">✓</span> Know exactly what to study — domain breakdowns pinpoint your weak spots</li>' +
         '<li><span class="pp-check">✓</span> Know when you\'re ready — readiness prediction and a custom quiz builder</li>' +
         '</ul>' +
         '<button class="btn pp-cta" id="ub-go"><span class="lbl-full">Get ByteBar Complete — ' + CONFIG.PRICE + '</span><span class="lbl-short">Get Complete — ' + CONFIG.PRICE + '</span></button>' +
-        '<div class="pp-fine">One payment for the simulator + video library · Yours forever · No subscription, ever</div>' +
+        '<div class="pp-fine">One payment for the simulator, the video library and the study guides · Yours forever · No subscription, ever</div>' +
         '<div class="pp-autoacct">Your Complete account is created automatically at checkout under your checkout email — sign in with that email and everything unlocks, no key needed.</div>' +
         '<button class="pp-notnow" id="ub-notnow">Not now — keep exploring the free preview</button>';
       upSlot.appendChild(up);
       const go=$("ub-go");
-      if(go) go.addEventListener("click",openPaywall);
+      /* This card IS the one interruption (teaser + full offer), so its
+         button goes straight to checkout — never the paywall behind it
+         (calm conversion flow, Cori 2026-12-20). */
+      if(go) go.addEventListener("click",goCheckout);
       /* Visible free exit: same contract as the paywall ✕ — dismiss the
          pitch, land on the free preview, never navigate anywhere. */
       const nn=$("ub-notnow");
@@ -9390,7 +9428,7 @@ function renderProfile(){
       proBlock.innerHTML='<div class="procard">'+
         '<div class="procard-badge">⭐ COMPLETE</div>'+
         '<div class="procard-title">Complete member'+(sinceTxt?' since '+sinceTxt:'')+'</div>'+
-        '<div class="procard-feats">30 exam simulations · 1,000-question banks · Terminal tasks · Custom quiz builder · Analytics · Video library · Lifetime access</div>'+
+        '<div class="procard-feats">31 exam simulations · 1,000-question banks · Terminal tasks · Custom quiz builder · Analytics · Video library · Lifetime access</div>'+
         '</div>';
       proBlock.classList.remove("hidden");
     } else {
@@ -9713,13 +9751,13 @@ function wireStatic(){
   $("lvlup-ok").addEventListener("click",()=>{ $("lvlupov").classList.add("hidden"); });
   /* Pro teaser overlay: free users see what they would've earned. */
   $("tease-ok").addEventListener("click",()=>{ $("teaseov").classList.add("hidden"); pumpTeaseQueue(); });
-  $("tease-go").addEventListener("click",()=>{ $("teaseov").classList.add("hidden"); openPaywall(); });
+  $("tease-go").addEventListener("click",()=>{ $("teaseov").classList.add("hidden"); goCheckout(); });
   $("teaseov").addEventListener("click",e=>{ if(e.target.id==="teaseov"){ $("teaseov").classList.add("hidden"); pumpTeaseQueue(); } });
   /* Badge detail modal. */
   const bovHide=()=>$("badgeov").classList.add("hidden");
   $("bov-ok").addEventListener("click",bovHide);
   $("bov-close").addEventListener("click",bovHide);
-  $("bov-cta").addEventListener("click",()=>{ bovHide(); openPaywall(); });
+  $("bov-cta").addEventListener("click",()=>{ bovHide(); goCheckout(); });
   $("badgeov").addEventListener("click",e=>{ if(e.target.id==="badgeov") bovHide(); });
   $("dash-back").addEventListener("click",backHome);
   $("profile-back").addEventListener("click",backHome);
